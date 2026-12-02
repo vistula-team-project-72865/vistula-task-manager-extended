@@ -3,25 +3,57 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Task Manager</title>
+  <title>Task Manager Extended</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <main class="container">
     <header>
-      <h1>Task Manager</h1>
+      <h1>Task Manager Extended</h1>
       <p>Student ID: <span id="student-id">72865</span></p>
-      <a id="contribution-link" href="contribution.html">Team Contribution</a>
+      <nav>
+        <a id="statistics-link" href="statistics.html">Statistics</a>
+        <a href="info.json">info.json</a>
+      </nav>
     </header>
 
-    <form id="task-form">
-      <input type="text" id="task-title" placeholder="Task title" required>
-      <textarea id="task-description" placeholder="Description (optional)"></textarea>
-      <div class="form-actions">
-        <button type="submit" id="task-submit">Add Task</button>
-        <button type="button" id="task-cancel" hidden>Cancel</button>
-      </div>
-    </form>
+    <section class="panel">
+      <h2>Categories</h2>
+      <ul id="category-list" class="chips"></ul>
+      <form id="category-form" class="inline-form">
+        <input type="text" id="category-name" placeholder="New category name" required>
+        <button type="submit">Add Category</button>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h2 id="form-heading">New task</h2>
+      <form id="task-form">
+        <input type="text" id="task-title" placeholder="Task title" required>
+        <textarea id="task-description" placeholder="Description (optional)"></textarea>
+        <label>Category
+          <select id="task-category" required></select>
+        </label>
+        <div class="form-actions">
+          <button type="submit" id="task-submit">Add Task</button>
+          <button type="button" id="task-cancel" hidden>Cancel</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="panel filters">
+      <h2>Filter tasks</h2>
+      <label>Category
+        <select id="filter-category"><option value="">All categories</option></select>
+      </label>
+      <label>Status
+        <select id="filter-status">
+          <option value="">All</option>
+          <option value="false">Incomplete</option>
+          <option value="true">Completed</option>
+        </select>
+      </label>
+    </section>
 
     <p id="status-message" role="status"></p>
 
