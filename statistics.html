@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Statistics</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        table { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+    </style>
+</head>
+<body>
+    <div class="container">
+
+        <header>
+            <h1>Task Statistics</h1>
+            <!-- The PARTNER who made this page writes their own student ID here -->
+            <p>Statistics page implemented by student ID: <strong>73586</strong></p>
+            <nav>
+                <a href="index.html">Back to Task Manager</a>
+            </nav>
+        </header>
+
+        <section class="panel">
+            <h2>Overview</h2>
+            <p class="stat">Total tasks: <strong id="total">-</strong></p>
+            <p class="stat">Completed tasks: <strong id="completed">-</strong></p>
+            <p class="stat">Incomplete tasks: <strong id="incomplete">-</strong></p>
+            <p class="stat">Completed: <strong id="percentage">-</strong></p>
+
+            <button id="refresh-button">Refresh Statistics</button>
+        </section>
+
+        <section class="panel">
+            <h2>Tasks per Category</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Category</th>
+                        <th>Number of tasks</th>
+                    </tr>
+                </thead>
+                <tbody id="category-table">
+                    <tr><td colspan="2">Loading...</td></tr>
+                </tbody>
+            </table>
+        </section>
+
+    </div>
+
+    <script>
+        // ============================================================
+        // Statistics – all numbers are calculated from Supabase data
+        // ============================================================
+
+        let SUPABASE_URL = "";
+        let SUPABASE_KEY = "";
+
+        // Read the Supabase URL and public key from config.json
+        async function loadConfig() {
+            const response = await fetch("config.json");
+            const config = await response.json();
+            SUPABASE_URL = config.supabaseUrl;
+            SUPABASE_KEY = config.supabasePublishableKey;
+        }
+
+        async function loadStatistics() {
+            // 1) get all tasks:  GET /tasks?select=*
+            const tasksResponse = await fetch(SUPABASE_URL + "/rest/v1/tasks?select=*", {
+                headers: { "apikey": SUPABASE_KEY }
+            });
+            const tasks = await tasksResponse.json();
+
+            // 2) get all categories:  GET /categories?select=*
+            const categoriesResponse = await fetch(SUPABASE_URL + "/rest/v1/categories?select=*&order=id.asc", {
+                headers: { "apikey": SUPABASE_KEY }
+            });
+            const categories = await categoriesResponse.json();
+
+            // 3) count the completed tasks
+            const total = tasks.length;
+            let completed = 0;
+            for (let i = 0; i < tasks.length; i++) {
+                if (tasks[i].completed) {
+                    completed++;
+                }
+            }
+            const incomplete = total - completed;
+
+            // 4) percentage (if there are no tasks we must not divide by 0)
+            let percentage = 0;
+            if (total > 0) {
+                percentage = Math.round(completed / total * 100);
+            }
+
+            document.getElementById("total").textContent = total;
+            document.getElementById("completed").textContent = completed;
+            document.getElementById("incomplete").textContent = incomplete;
+            document.getElementById("percentage").textContent = percentage + "%";
+
+            // 5) count the tasks in each category
+            let rows = "";
+            for (let i = 0; i < categories.length; i++) {
+                let count = 0;
+                for (let j = 0; j < tasks.length; j++) {
+                    if (tasks[j].category_id === categories[i].id) {
+                        count++;
+                    }
+                }
+                rows += "<tr><td>" + categories[i].name + "</td><td>" + count + "</td></tr>";
+            }
+            document.getElementById("category-table").innerHTML = rows;
+        }
+
+        // the Refresh button loads the latest data again
+        document.getElementById("refresh-button").addEventListener("click", loadStatistics);
+
+        // load the statistics when the page opens
+        async function start() {
+            await loadConfig();
+            await loadStatistics();
+        }
+        start();
+    </script>
+</body>
+</html>
