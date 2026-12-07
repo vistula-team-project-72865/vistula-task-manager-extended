@@ -138,4 +138,4 @@ and publishable key in `config.json`.
 ## Team collaboration – Pull Requests
 
 - Partner's Pull Request merged into this repository (`statistics.html`, student 73586): https://github.com/vistula-team-project-72865/vistula-task-manager-extended/pull/1
-- My Pull Request merged into my partner's repository: **TODO – add link**
+- My Pull Request merged into my partner's repository (`statistics.html`, student 72865): https://github.com/vistula-team-project-73586/vistula-task-manager-extended/pull/1
