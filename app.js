@@ -11,6 +11,7 @@ const form = $('task-form');
 const titleInput = $('task-title');
 const descInput = $('task-description');
 const taskCategory = $('task-category');
+const taskColor = $('task-color');
 const submitBtn = $('task-submit');
 const cancelBtn = $('task-cancel');
 const formHeading = $('form-heading');
@@ -120,6 +121,7 @@ function renderTasks(tasks) {
     const item = document.createElement('div');
     item.className = 'task-item' + (task.completed ? ' done' : '');
     item.dataset.id = task.id;
+    item.style.borderLeft = `6px solid ${task.color || '#3b82f6'}`;
 
     const title = document.createElement('h3');
     title.className = 'task-title';
@@ -169,7 +171,8 @@ form.addEventListener('submit', async (e) => {
   const payload = {
     title,
     description: descInput.value.trim() || null,
-    category_id: Number(taskCategory.value)
+    category_id: Number(taskCategory.value),
+    color: taskColor.value
   };
   submitBtn.disabled = true;
   try {
@@ -212,6 +215,7 @@ list.addEventListener('click', async (e) => {
       const task = rows[0];
       editingId = task.id;
       titleInput.value = task.title;
+      taskColor.value = task.color || '#3b82f6'
       descInput.value = task.description || '';
       taskCategory.value = task.category_id ?? '';
       formHeading.textContent = `Edit task #${task.id}`;

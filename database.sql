@@ -29,6 +29,8 @@ create index if not exists tasks_category_id_idx on public.tasks (category_id);
 -- Categories can be read and created, but not changed or deleted from the browser.
 alter table public.categories enable row level security;
 alter table public.tasks      enable row level security;
+alter table public.tasks
+  add column if not exists color text not null default '#3b82f6';
 
 drop policy if exists "anon read categories"   on public.categories;
 drop policy if exists "anon insert categories" on public.categories;
